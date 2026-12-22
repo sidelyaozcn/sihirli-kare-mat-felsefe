@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sihirli Kare: Algoritma Serüveni</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #131d33;
+      --panel-2: #1a2744;
+      --text: #eef4ff;
+      --muted: #9fb0cc;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172540, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 0.2px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr 270px;
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    ol, ul {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.5;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .board-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .board {
+      display: grid;
+      gap: 8px;
+      width: 100%;
+      max-width: 470px;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      font-weight: 700;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 2px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .cell:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .cell.selected { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); }
+    .cell.filled { background: #1e335a; }
+    .cell.hint { border-color: var(--ok); }
+
+    .palette {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: 520px;
+    }
+
+    .num-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .num-btn.active { background: var(--gold); color: #111; border-color: var(--gold); }
+    .num-btn.used { opacity: 0.35; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button.action {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #061220;
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .sums {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    .sum-item {
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ok { color: var(--ok); font-weight: 700; }
+    .bad { color: var(--bad); font-weight: 700; }
+
+    .status {
+      min-height: 24px;
+      font-size: 0.95rem;
+      text-align: center;
+      color: var(--gold);
+    }
+
+    pre {
+      margin: 0;
+      background: #090f1b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      color: #cbd5e1;
+    }
+
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Sihirli Kare: Algoritma Serüveni</h1>
+      <div class="meta">
+        <select id="sizeSelect" aria-label="Kare boyutu">
+          <option value="3" selected>3×3 (Hedef: 15)</option>
+          <option value="5">5×5 (Hedef: 65)</option>
+          <option value="7">7×7 (Hedef: 175)</option>
+        </select>
+        <span class="pill">Hamle: <strong id="moves">0</strong></span>
+        <span class="pill">Süre: <strong id="timer">00:00</strong></span>
+        <span class="pill">Hedef: <strong id="targetSum">15</strong></span>
+      </div>
+    </header>
+
+    <div class="grid-layout">
+      <aside class="card">
+        <h2>Siam Metodu Kuralları</h2>
+        <ol>
+          <li><strong>1</strong> sayısını ilk satırın ortasına yerleştir.</li>
+          <li>Sağ-üst çapraza ilerle (taşarsa karşı kenara sar).</li>
+          <li>Hedef hücre doluysa veya köşeden taştıysan mevcut sayının <strong>altına</strong> in.</li>
+          <li>Tüm satır, sütun ve köşegen toplamları hedefe eşitlenince bulmaca biter.</li>
+        </ol>
+      </aside>
+
+      <main class="card board-wrap">
+        <div id="board" class="board"></div>
+        <div id="status" class="status">Bir sayı seçip tahtaya yerleştir veya Siam algoritmasını çalıştır.</div>
+        <div id="palette" class="palette"></div>
+        <div class="controls">
+          <button class="action" id="autoBtn">Siam ile Çöz</button>
+          <button class="action secondary" id="stepBtn">Adım Adım</button>
+          <button class="action secondary" id="checkBtn">Kontrol Et</button>
+          <button class="action secondary" id="clearBtn">Temizle</button>
+        </div>
+      </main>
+
+      <aside class="card">
+        <h2>Toplam Kontrolü</h2>
+        <div id="sums" class="sums"></div>
+        <h2 style="margin-top:14px;">Algoritma (Python)</h2>
+        <pre><code>def siamese(n):
+    g = [[0]*n for _ in range(n)]
+    r, c = 0, n // 2
+    for k in range(1, n*n + 1):
+        g[r][c] = k
+        nr, nc = (r - 1) % n, (c + 1) % n
+        if g[nr][nc]:
+            r = (r + 1) % n
+        else:
+            r, c = nr, nc
+    return g</code></pre>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    let n = 3;
+    let grid = [];
+    let selectedNum = 1;
+    let moves = 0;
+    let seconds = 0;
+    let timerId = null;
+    let autoQueue = [];
+    let autoInterval = null;
+
+    const boardEl = document.getElementById("board");
+    const paletteEl = document.getElementById("palette");
+    const sumsEl = document.getElementById("sums");
+    const statusEl = document.getElementById("status");
+    const movesEl = document.getElementById("moves");
+    const timerEl = document.getElementById("timer");
+    const targetSumEl = document.getElementById("targetSum");
+    const sizeSelect = document.getElementById("sizeSelect");
+
+    function magicConstant(size) {
+      return (size * (size * size + 1)) / 2;
+    }
+
+    function buildSiameseQueue(size) {
+      const temp = Array.from({ length: size }, () => Array(size).fill(0));
+      let r = 0;
+      let c = Math.floor(size / 2);
+      const queue = [];
+
+      for (let k = 1; k <= size * size; k++) {
+        temp[r][c] = k;
+        queue.push({ r, c, val: k });
+        const nr = (r - 1 + size) % size;
+        const nc = (c + 1) % size;
+        if (temp[nr][nc] !== 0) {
+          r = (r + 1) % size;
+        } else {
+          r = nr;
+          c = nc;
+        }
+      }
+      return queue;
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        seconds++;
+        const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+        const s = String(seconds % 60).padStart(2, "0");
+        timerEl.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function resetGame(newSize = n) {
+      clearInterval(autoInterval);
+      autoInterval = null;
+      n = Number(newSize);
+      grid = Array.from({ length: n }, () => Array(n).fill(0));
+      moves = 0;
+      seconds = 0;
+      selectedNum = 1;
+      autoQueue = buildSiameseQueue(n);
+      movesEl.textContent = "0";
+      timerEl.textContent = "00:00";
+      targetSumEl.textContent = magicConstant(n);
+      statusEl.textContent = `${n}×${n} kare hazır. Hedef toplam: ${magicConstant(n)}.`;
+      renderBoard();
+      renderPalette();
+      renderSums();
+      startTimer();
+    }
+
+    function renderBoard() {
+      boardEl.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+      boardEl.innerHTML = "";
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const val = grid[r][c];
+          const btn = document.createElement("div");
+          btn.className = "cell" + (val ? " filled" : "");
+          btn.textContent = val || "";
+          btn.addEventListener("click", () => {
+            if (selectedNum === null) return;
+            grid[r][c] = selectedNum;
+            moves++;
+            movesEl.textContent = String(moves);
+            renderBoard();
+            renderPalette();
+            renderSums();
+            checkWin(false);
+          });
+          boardEl.appendChild(btn);
+        }
+      }
+    }
+
+    function renderPalette() {
+      const used = new Set(grid.flat().filter(Boolean));
+      paletteEl.innerHTML = "";
+      for (let k = 1; k <= n * n; k++) {
+        const b = document.createElement("button");
+        b.className = "num-btn" + (selectedNum === k ? " active" : "") + (used.has(k) ? " used" : "");
+        b.textContent = k;
+        b.addEventListener("click", () => {
+          selectedNum = k;
+          renderPalette();
+        });
+        paletteEl.appendChild(b);
+      }
+    }
+
+    function renderSums() {
+      const target = magicConstant(n);
+      const items = [];
+
+      for (let r = 0; r < n; r++) {
+        const sum = grid[r].reduce((a, b) => a + b, 0);
+        items.push({ label: `Satır ${r + 1}`, sum });
+      }
+      for (let c = 0; c < n; c++) {
+        let sum = 0;
+        for (let r = 0; r < n; r++) sum += grid[r][c];
+        items.push({ label: `Sütun ${c + 1}`, sum });
+      }
+      let d1 = 0, d2 = 0;
+      for (let i = 0; i < n; i++) {
+        d1 += grid[i][i];
+        d2 += grid[i][n - 1 - i];
+      }
+      items.push({ label: "Köşegen ↘", sum: d1 });
+      items.push({ label: "Köşegen ↙", sum: d2 });
+
+      sumsEl.innerHTML = items.map(({ label, sum }) => {
+        const cls = sum === target ? "ok" : "bad";
+        return `<div class="sum-item"><span>${label}</span><span class="${cls}">${sum}/${target}</span></div>`;
+      }).join("");
+    }
+
+    function checkWin(showAlert = true) {
+      const target = magicConstant(n);
+      const flat = grid.flat();
+      const allNums = flat.length === n * n && new Set(flat).size === n * n && !flat.includes(0);
+      if (!allNums) {
+        if (showAlert) statusEl.textContent = "Tüm hücreleri 1'den " + (n * n) + "'e kadar benzersiz sayılarla doldur.";
+        return false;
+      }
+
+      for (let r = 0; r < n; r++) {
+        if (grid[r].reduce((a, b) => a + b, 0) !== target) {
+          if (showAlert) statusEl.textContent = "Bazı satır toplamları hedefe eşit değil.";
+          return false;
+        }
+      }
+      for (let c = 0; c < n; c++) {
+        let sum = 0;
+        for (let r = 0; r < n; r++) sum += grid[r][c];
+        if (sum !== target) {
+          if (showAlert) statusEl.textContent = "Bazı sütun toplamları hedefe eşit değil.";
+          return false;
+        }
+      }
+      let d1 = 0, d2 = 0;
+      for (let i = 0; i < n; i++) {
+        d1 += grid[i][i];
+        d2 += grid[i][n - 1 - i];
+      }
+      if (d1 !== target || d2 !== target) {
+        if (showAlert) statusEl.textContent = "Köşegen toplamları hedefe eşit değil.";
+        return false;
+      }
+
+      clearInterval(timerId);
+      statusEl.textContent = `Tebrikler! ${n}×${n} Sihirli Kare tamamlandı (Hedef: ${target}).`;
+      return true;
+    }
+
+    function stepSiamese() {
+      const next = autoQueue.find(item => grid[item.r][item.c] !== item.val);
+      if (!next) {
+        checkWin(true);
+        return false;
+      }
+      grid[next.r][next.c] = next.val;
+      moves++;
+      movesEl.textContent = String(moves);
+      renderBoard();
+      renderPalette();
+      renderSums();
+      return true;
+    }
+
+    document.getElementById("autoBtn").addEventListener("click", () => {
+      resetGame(n);
+      autoInterval = setInterval(() => {
+        if (!stepSiamese()) {
+          clearInterval(autoInterval);
+          autoInterval = null;
+        }
+      }, 140);
+    });
+
+    document.getElementById("stepBtn").addEventListener("click", () => stepSiamese());
+    document.getElementById("checkBtn").addEventListener("click", () => checkWin(true));
+    document.getElementById("clearBtn").addEventListener("click", () => resetGame(n));
+    sizeSelect.addEventListener("change", (e) => resetGame(e.target.value));
+
+    resetGame(3);
+  </script>
+</body>
+</html>
